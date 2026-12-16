@@ -7,16 +7,34 @@ BUILD
     make install            (PREFIX=/usr/local by default)
 
 USAGE
-    mr [-f mbox] ls|l [n]   list up to 50 messages starting at n (default 1)
-    mr [-f mbox] r <n>      read message n
-    mr [-f mbox] n          read next message
-    mr [-f mbox] p          read previous message
+    mr [-f mbox] ls|l|list [n|all]   list messages
+    mr [-f mbox] r|read <n>          read message n
+    mr [-f mbox] n|next              read next message
+    mr [-f mbox] p|prev|previous     read previous message
 
-    mr l          messages 1-50
-    mr ls 100     messages 100-149
+    mr l          list messages 1-50
+    mr ls 100     list messages 100-149
+    mr ls all     list every message (also: mr ls -a)
     mr r 7        read message 7
     mr n          read message 8
     mr p          read message 7 again
+
+SEARCH
+    List everything and grep the list. The number in the first column is
+    the one to pass to "mr r".
+
+    mr ls all | grep -i invoice          subject or sender contains "invoice"
+    mr ls all | grep -i 'alice'          everything from/about alice
+    mr ls all | grep -i 'dec 2026'       by date
+    mr ls all | grep -i invoice | tail   latest matches
+    mr ls all | grep -ic invoice         count matches
+
+    Then read the one you want:
+        mr r 142
+
+    The list only holds From, Date and Subject. To search message bodies,
+    grep the mbox directly and find the message by its subject:
+        grep -n -i 'some phrase' ~/mbox
 
 MBOX FILE
     First match wins: -f <path>, $MBOX, ~/mbox, /var/mail/$USER.
@@ -31,6 +49,13 @@ OUTPUT
     Attachments are listed by name at the end, not shown.
     Charsets are not converted; output is passed through as-is
     (assumes a UTF-8 terminal).
+
+FILES
+    mr.h      shared declarations
+    main.c    argument parsing, mbox lookup, state file
+    mbox.c    load mbox, index messages, parse headers
+    decode.c  base64, quoted-printable, RFC 2047
+    view.c    MIME walking, message display, list
 
 NOTES
     Messages start at lines beginning with "From " that follow a blank line.
