@@ -1,0 +1,38 @@
+mr - mailread
+
+Plain terminal mbox reader. ISO C89, no dependencies.
+
+BUILD
+    make
+    make install            (PREFIX=/usr/local by default)
+
+USAGE
+    mr [-f mbox] ls|l [n]   list up to 50 messages starting at n (default 1)
+    mr [-f mbox] r <n>      read message n
+    mr [-f mbox] n          read next message
+    mr [-f mbox] p          read previous message
+
+    mr l          messages 1-50
+    mr ls 100     messages 100-149
+    mr r 7        read message 7
+    mr n          read message 8
+    mr p          read message 7 again
+
+MBOX FILE
+    First match wins: -f <path>, $MBOX, ~/mbox, /var/mail/$USER.
+
+STATE
+    The current message number is stored in ~/.mr_state.
+    ">" in the list marks the current message.
+
+OUTPUT
+    Headers: From, To, Cc, Date, Subject (RFC 2047 decoded).
+    Body: all text/plain parts, with base64 and quoted-printable decoded.
+    Attachments are listed by name at the end, not shown.
+    Charsets are not converted; output is passed through as-is
+    (assumes a UTF-8 terminal).
+
+NOTES
+    Messages start at lines beginning with "From " that follow a blank line.
+    The whole mbox is read into memory.
+    Read-only: mr never modifies the mbox.
